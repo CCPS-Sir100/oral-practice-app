@@ -101,6 +101,20 @@ h2 {
   white-space: nowrap;
 }
 
+.top-actions {
+  display: grid;
+  gap: 8px;
+  justify-items: stretch;
+}
+
+.install-link {
+  display: grid;
+  place-items: center;
+  min-height: 42px;
+  text-decoration: none;
+  background: var(--violet);
+}
+
 .hero-panel,
 .prep-panel,
 .practice-panel,

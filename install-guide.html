@@ -1,0 +1,313 @@
+<!doctype html>
+<html lang="zh-Hant">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="theme-color" content="#ff6b35" />
+    <title>安裝到手機主畫面</title>
+    <style>
+      :root {
+        --coral: #ff6b35;
+        --sun: #ffd166;
+        --mint: #06d6a0;
+        --cyan: #20a4f3;
+        --violet: #845ec2;
+        --ink: #17202a;
+        --paper: #fffaf0;
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+
+      body {
+        margin: 0;
+        min-height: 100vh;
+        color: var(--ink);
+        font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+        background:
+          radial-gradient(circle at 10% 8%, #ffe76a 0 13%, transparent 14%),
+          radial-gradient(circle at 92% 14%, #9bf6ff 0 12%, transparent 13%),
+          linear-gradient(160deg, #fff6b7 0%, #ffb199 48%, #9bf6ff 100%);
+      }
+
+      main {
+        width: min(100%, 520px);
+        margin: 0 auto;
+        padding: max(18px, env(safe-area-inset-top)) 16px max(24px, env(safe-area-inset-bottom));
+      }
+
+      .top {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+      }
+
+      h1,
+      h2,
+      h3,
+      p {
+        margin: 0;
+      }
+
+      h1 {
+        font-size: clamp(1.7rem, 7vw, 2.3rem);
+        line-height: 1.08;
+      }
+
+      .eyebrow {
+        margin-bottom: 4px;
+        color: #1f6feb;
+        font-size: 0.82rem;
+        font-weight: 950;
+      }
+
+      .back {
+        display: grid;
+        place-items: center;
+        min-height: 44px;
+        padding: 9px 12px;
+        border-radius: 14px;
+        color: white;
+        background: var(--ink);
+        font-weight: 950;
+        text-decoration: none;
+        box-shadow: 0 7px 0 #00000024;
+        white-space: nowrap;
+      }
+
+      .intro,
+      .platform,
+      .note {
+        margin-top: 14px;
+        padding: 16px;
+        border: 2px solid #ffffff90;
+        border-radius: 22px;
+        background: #ffffffcc;
+        box-shadow: 0 16px 36px #00000018;
+        backdrop-filter: blur(14px);
+      }
+
+      .intro {
+        display: grid;
+        gap: 10px;
+        line-height: 1.6;
+      }
+
+      .platform {
+        display: grid;
+        gap: 14px;
+      }
+
+      .platform-head {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+      }
+
+      .badge {
+        display: grid;
+        place-items: center;
+        width: 42px;
+        height: 42px;
+        border-radius: 14px;
+        color: white;
+        background: var(--coral);
+        font-weight: 950;
+      }
+
+      .steps {
+        display: grid;
+        gap: 10px;
+      }
+
+      .step {
+        display: grid;
+        grid-template-columns: 62px 1fr;
+        gap: 12px;
+        align-items: center;
+        padding: 10px;
+        border-radius: 16px;
+        background: #ffffff;
+      }
+
+      .visual {
+        position: relative;
+        display: grid;
+        place-items: center;
+        width: 62px;
+        height: 76px;
+        border: 4px solid var(--ink);
+        border-radius: 18px;
+        background: linear-gradient(180deg, #e8f8ff, #ffffff);
+      }
+
+      .visual::after {
+        content: "";
+        position: absolute;
+        bottom: 5px;
+        width: 18px;
+        height: 3px;
+        border-radius: 3px;
+        background: var(--ink);
+      }
+
+      .symbol {
+        display: grid;
+        place-items: center;
+        width: 34px;
+        height: 34px;
+        border-radius: 12px;
+        color: white;
+        background: var(--cyan);
+        font-weight: 950;
+        font-size: 1.1rem;
+      }
+
+      .symbol.menu {
+        background: var(--violet);
+      }
+
+      .symbol.add {
+        background: var(--mint);
+        color: var(--ink);
+      }
+
+      .symbol.home {
+        background: var(--sun);
+        color: var(--ink);
+      }
+
+      .step h3 {
+        font-size: 1rem;
+      }
+
+      .step p {
+        margin-top: 4px;
+        color: #4b5968;
+        line-height: 1.5;
+      }
+
+      .note {
+        display: grid;
+        gap: 8px;
+        line-height: 1.6;
+      }
+
+      .note b {
+        color: #1f6feb;
+      }
+
+      @media (max-width: 390px) {
+        .top {
+          align-items: flex-start;
+        }
+
+        .step {
+          grid-template-columns: 54px 1fr;
+        }
+
+        .visual {
+          width: 54px;
+          height: 70px;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <section class="top">
+        <div>
+          <p class="eyebrow">189B期國小主任儲訓D班</p>
+          <h1>安裝到手機主畫面</h1>
+        </div>
+        <a class="back" href="./index.html">返回 APP</a>
+      </section>
+
+      <section class="intro">
+        <p>把口語表達練習 APP 加到手機主畫面後，就像一般 APP 一樣可以直接點開練習。</p>
+        <p>請先用手機瀏覽器開啟 APP 網址，再依照你的手機系統操作。</p>
+      </section>
+
+      <section class="platform">
+        <div class="platform-head">
+          <div class="badge">iOS</div>
+          <h2>iPhone / iPad：使用 Safari</h2>
+        </div>
+        <div class="steps">
+          <div class="step">
+            <div class="visual"><div class="symbol">1</div></div>
+            <div>
+              <h3>用 Safari 開啟 APP 網址</h3>
+              <p>請使用 Safari，不要用 LINE 內建瀏覽器。</p>
+            </div>
+          </div>
+          <div class="step">
+            <div class="visual"><div class="symbol">↑</div></div>
+            <div>
+              <h3>點下方「分享」按鈕</h3>
+              <p>分享按鈕通常是方框加向上箭頭。</p>
+            </div>
+          </div>
+          <div class="step">
+            <div class="visual"><div class="symbol add">＋</div></div>
+            <div>
+              <h3>選「加入主畫面」</h3>
+              <p>往下滑選單，就能看到這個選項。</p>
+            </div>
+          </div>
+          <div class="step">
+            <div class="visual"><div class="symbol home">主</div></div>
+            <div>
+              <h3>按「新增」完成</h3>
+              <p>回到主畫面後，點 APP 圖示即可開始練習。</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="platform">
+        <div class="platform-head">
+          <div class="badge">A</div>
+          <h2>Android：使用 Chrome</h2>
+        </div>
+        <div class="steps">
+          <div class="step">
+            <div class="visual"><div class="symbol">1</div></div>
+            <div>
+              <h3>用 Chrome 開啟 APP 網址</h3>
+              <p>請使用 Chrome，避免在社群軟體內建瀏覽器安裝。</p>
+            </div>
+          </div>
+          <div class="step">
+            <div class="visual"><div class="symbol menu">⋮</div></div>
+            <div>
+              <h3>點右上角選單</h3>
+              <p>右上角通常是三個直點。</p>
+            </div>
+          </div>
+          <div class="step">
+            <div class="visual"><div class="symbol add">＋</div></div>
+            <div>
+              <h3>選「安裝應用程式」或「加入主畫面」</h3>
+              <p>不同手機文字可能略有不同，意思相同。</p>
+            </div>
+          </div>
+          <div class="step">
+            <div class="visual"><div class="symbol home">主</div></div>
+            <div>
+              <h3>按「安裝」完成</h3>
+              <p>主畫面出現圖示後，就可以直接開啟練習。</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="note">
+        <b>小提醒</b>
+        <p>安裝功能通常需要使用 HTTPS 網址。若看不到「加入主畫面」或「安裝應用程式」，請先確認是用 Safari 或 Chrome 開啟正式網址。</p>
+      </section>
+    </main>
+  </body>
+</html>
