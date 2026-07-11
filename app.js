@@ -28,6 +28,7 @@ const els = {
   questionCount: $("questionCount"),
   modeLabel: $("modeLabel"),
   questionTitle: $("questionTitle"),
+  attitudeBox: $("attitudeBox"),
   outlineBox: $("outlineBox"),
   wheelPanel: $("wheelPanel"),
   wheelCanvas: $("wheelCanvas"),
@@ -44,6 +45,9 @@ const els = {
   scoreSummary: $("scoreSummary"),
   scoreDetails: $("scoreDetails"),
   settingsDialog: $("settingsDialog"),
+  sampleDialog: $("sampleDialog"),
+  sampleQuestion: $("sampleQuestion"),
+  sampleAnswer: $("sampleAnswer"),
   apiKeyInput: $("apiKeyInput"),
   modelInput: $("modelInput")
 };
@@ -76,6 +80,7 @@ function bindEvents() {
   els.recordButton.addEventListener("click", startPractice);
   els.stopButton.addEventListener("click", stopPractice);
   els.scoreButton.addEventListener("click", scoreCurrentAnswer);
+  $("sampleButton").addEventListener("click", showSampleAnswer);
   $("settingsButton").addEventListener("click", () => els.settingsDialog.showModal());
   $("saveSettingsButton").addEventListener("click", () => {
     localStorage.setItem(STORAGE.apiKey, els.apiKeyInput.value.trim());
@@ -153,6 +158,9 @@ function selectQuestion(question, mode) {
 
 function renderOutline(question) {
   const sample = question.sample;
+  const attitude = getAttitudeHint(question.title, sample);
+  els.attitudeBox.textContent = attitude;
+  els.attitudeBox.classList.toggle("hidden", !attitude);
   const points = extractOutline(sample, question.title);
   els.outlineBox.innerHTML = points
     .map((point, index) => `<div class="outline-item"><b>${index + 1}</b><span>${escapeHtml(point)}</span></div>`)
@@ -160,22 +168,68 @@ function renderOutline(question) {
 }
 
 function extractOutline(sample, title) {
-  const candidates = [];
-  const numbered = sample.match(/(第一[^。！？]*|第二[^。！？]*|第三[^。！？]*|第四[^。！？]*|一、[^。！？]*|二、[^。！？]*|三、[^。！？]*)/g);
-  if (numbered) candidates.push(...numbered);
-  const sentences = sample.split(/[。！？]/).map((item) => item.trim()).filter((item) => item.length > 12);
-  candidates.push(...sentences.slice(1, 7));
-  const unique = [...new Set(candidates)]
-    .map((item) => item.replace(/^[：:，,、\s]+/, ""))
-    .filter((item) => item.length > 8)
-    .slice(0, 3);
-
-  if (unique.length >= 3) return unique;
-  return [
-    `先破題回應情境：${title}`,
-    "用三個重點說明價值、做法與合作期待",
-    "最後收束祝福、感謝，展現主任的穩定與溫度"
+  const theme = inferTheme(title, sample);
+  const points = [
+    concisePoint(theme.opening || "破題表態"),
+    concisePoint(theme.actions || "三點作法"),
+    concisePoint(theme.close || "承諾收束")
   ];
+  return points;
+}
+
+function inferTheme(title, sample) {
+  const text = `${title} ${sample}`;
+  if (/新聞發言人|媒體|投訴|重大|受傷|過世|不幸|霸凌|體罰|道歉/.test(text)) {
+    return {
+      opening: "先安撫與致歉",
+      actions: "說明處置與支持",
+      close: "承諾改善追蹤"
+    };
+  }
+  if (/家長|代表大會|說明/.test(text)) {
+    return {
+      opening: "先感謝與說明",
+      actions: "講清重點配合",
+      close: "邀請家校合作"
+    };
+  }
+  if (/朝會|宣導|安全|健康|性別|電子菸|交通/.test(text)) {
+    return {
+      opening: "先點出重要性",
+      actions: "三個提醒做法",
+      close: "一句話帶走"
+    };
+  }
+  if (/致詞|開幕|大會|活動/.test(text)) {
+    return {
+      opening: "問候感謝",
+      actions: "說明價值亮點",
+      close: "祝福收束"
+    };
+  }
+  return {
+    opening: "先回應情境",
+    actions: "三點清楚說",
+    close: "感謝並收束"
+  };
+}
+
+function concisePoint(text) {
+  return text.length > 12 ? `${text.slice(0, 12)}...` : text;
+}
+
+function getAttitudeHint(title, sample) {
+  const text = `${title} ${sample}`;
+  if (/新聞發言人|媒體|投訴/.test(text)) return "態度：沉穩、同理、透明、不推諉";
+  if (/道歉|受傷|過世|不幸|體罰|霸凌|重大/.test(text)) return "態度：先關懷致歉，再說處置";
+  return "";
+}
+
+function showSampleAnswer() {
+  if (!state.current) return;
+  els.sampleQuestion.textContent = `第 ${state.current.id} 題：${state.current.title}`;
+  els.sampleAnswer.innerHTML = escapeHtml(state.current.sample).replace(/。/g, "。<br><br>");
+  els.sampleDialog.showModal();
 }
 
 function randomFrom(list) {

@@ -241,6 +241,16 @@ h2 {
   margin-top: 12px;
 }
 
+.attitude-box {
+  margin-top: 12px;
+  padding: 10px 12px;
+  border-radius: 14px;
+  color: #ffffff;
+  background: linear-gradient(135deg, #ef476f, #845ec2);
+  font-weight: 950;
+  line-height: 1.45;
+}
+
 .outline-item {
   display: grid;
   grid-template-columns: 26px 1fr;
@@ -407,6 +417,46 @@ dialog::backdrop {
   padding: 18px;
   border-radius: 24px;
   background: var(--paper);
+}
+
+.sample-card {
+  display: grid;
+  gap: 12px;
+  max-height: min(78vh, 720px);
+  padding: 18px;
+  border-radius: 24px;
+  background: var(--paper);
+}
+
+.dialog-title {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.icon-button.small {
+  width: 38px;
+  height: 38px;
+  border-radius: 12px;
+  font-size: 1.2rem;
+}
+
+.sample-question {
+  padding: 10px;
+  border-radius: 14px;
+  background: #ffffff;
+  font-weight: 900;
+  line-height: 1.5;
+}
+
+.sample-answer {
+  overflow: auto;
+  max-height: 52vh;
+  padding: 12px;
+  border-radius: 16px;
+  background: #ffffff;
+  line-height: 1.65;
 }
 
 label {

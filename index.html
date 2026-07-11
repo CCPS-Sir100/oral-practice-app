@@ -6,7 +6,7 @@
     <meta name="theme-color" content="#ff6b35" />
     <title>主任班口語表達練習 APP</title>
     <link rel="manifest" href="./manifest.webmanifest" />
-    <link rel="stylesheet" href="./styles.css?v=2" />
+    <link rel="stylesheet" href="./styles.css?v=3" />
   </head>
   <body>
     <main class="app-shell">
@@ -47,11 +47,13 @@
           <span>金字塔大綱</span>
           <small>先穩住，再開口</small>
         </div>
+        <div id="attitudeBox" class="attitude-box hidden"></div>
         <div id="outlineBox" class="outline-box"></div>
         <div class="encourage">
           <b>深呼吸 3 秒</b>
           <span>我準備好了，清楚、有條理、穩穩說完。加油！</span>
         </div>
+        <button id="sampleButton" class="secondary-button full">觀看擬答</button>
       </section>
 
       <section class="practice-panel">
@@ -105,8 +107,18 @@
           </div>
         </form>
       </dialog>
+      <dialog id="sampleDialog">
+        <form method="dialog" class="sample-card">
+          <div class="dialog-title">
+            <h2>擬答參考</h2>
+            <button value="close" class="icon-button small" aria-label="關閉">×</button>
+          </div>
+          <p id="sampleQuestion" class="sample-question"></p>
+          <div id="sampleAnswer" class="sample-answer"></div>
+        </form>
+      </dialog>
     </main>
-    <script src="./question-bank-data.js?v=2"></script>
-    <script src="./app.js?v=2" type="module"></script>
+    <script src="./question-bank-data.js?v=3"></script>
+    <script src="./app.js?v=3" type="module"></script>
   </body>
 </html>
