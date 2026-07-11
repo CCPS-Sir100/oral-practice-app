@@ -48,6 +48,11 @@ const els = {
   sampleDialog: $("sampleDialog"),
   sampleQuestion: $("sampleQuestion"),
   sampleAnswer: $("sampleAnswer"),
+  readingView: $("readingView"),
+  readingQuestion: $("readingQuestion"),
+  readingAnswer: $("readingAnswer"),
+  readingTone: $("readingTone"),
+  readingPyramid: $("readingPyramid"),
   apiKeyInput: $("apiKeyInput"),
   modelInput: $("modelInput")
 };
@@ -80,6 +85,8 @@ function bindEvents() {
   els.stopButton.addEventListener("click", stopPractice);
   els.scoreButton.addEventListener("click", scoreCurrentAnswer);
   $("sampleButton").addEventListener("click", showSampleAnswer);
+  $("readAnswerButton").addEventListener("click", showReadingView);
+  $("homeButton").addEventListener("click", showHomeView);
   $("settingsButton").addEventListener("click", () => els.settingsDialog.showModal());
   $("saveSettingsButton").addEventListener("click", () => {
     localStorage.setItem(STORAGE.apiKey, els.apiKeyInput.value.trim());
@@ -230,6 +237,54 @@ function showSampleAnswer() {
   els.sampleQuestion.textContent = `第 ${state.current.id} 題：${state.current.title}`;
   els.sampleAnswer.innerHTML = escapeHtml(state.current.sample).replace(/。/g, "。<br><br>");
   els.sampleDialog.showModal();
+}
+
+function showReadingView() {
+  if (!state.current) return;
+  stopPractice();
+  const theme = inferTheme(state.current.title, state.current.sample);
+  els.readingQuestion.textContent = `第 ${state.current.id} 題：${state.current.title}`;
+  els.readingAnswer.innerHTML = formatLongText(state.current.sample);
+  els.readingTone.innerHTML = renderAdviceList(getToneAdvice(state.current.title, state.current.sample));
+  els.readingPyramid.innerHTML = renderAdviceList([
+    `結論先行：${theme.opening}`,
+    `中段三點：${theme.actions}`,
+    `收束承諾：${theme.close}`
+  ]);
+  document.querySelectorAll(".home-view").forEach((element) => element.classList.add("hidden"));
+  els.readingView.classList.remove("hidden");
+  window.scrollTo({ top: 0, behavior: "smooth" });
+}
+
+function showHomeView() {
+  els.readingView.classList.add("hidden");
+  document.querySelectorAll(".home-view").forEach((element) => {
+    if (element.id === "wheelPanel" || element.id === "resultPanel") return;
+    element.classList.remove("hidden");
+  });
+  window.scrollTo({ top: 0, behavior: "smooth" });
+}
+
+function getToneAdvice(title, sample) {
+  const text = `${title} ${sample}`;
+  if (/新聞發言人|媒體|投訴/.test(text)) {
+    return ["先表達關懷與歉意", "語速放慢、用詞精準", "說已做的事，不急著辯解"];
+  }
+  if (/道歉|受傷|過世|不幸|體罰|霸凌|重大/.test(text)) {
+    return ["先同理受影響者", "態度沉穩、避免推責", "承諾後續支持與改善"];
+  }
+  if (/致詞|開幕|大會|活動/.test(text)) {
+    return ["語氣溫暖有精神", "先感謝再說活動價值", "結尾給祝福與期待"];
+  }
+  return ["穩定、自信、清楚", "一句話一重點", "結尾收斂到行動"];
+}
+
+function renderAdviceList(items) {
+  return items.map((item) => `<div class="advice-item">${escapeHtml(item)}</div>`).join("");
+}
+
+function formatLongText(text) {
+  return escapeHtml(text).replace(/。/g, "。<br><br>");
 }
 
 function randomFrom(list) {

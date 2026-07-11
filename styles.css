@@ -180,6 +180,11 @@ h2 {
   background: var(--violet);
 }
 
+.cyan {
+  color: white;
+  background: var(--cyan);
+}
+
 .mint {
   background: var(--mint);
 }
@@ -191,6 +196,13 @@ h2 {
 .full {
   width: 100%;
   margin-top: 10px;
+}
+
+.review-actions {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  margin-top: 12px;
 }
 
 .wheel-panel {
@@ -233,8 +245,59 @@ h2 {
 
 .prep-panel,
 .practice-panel,
-.result-panel {
+.result-panel,
+.reading-panel {
   padding: 14px;
+}
+
+.reading-panel {
+  display: grid;
+  gap: 14px;
+  margin-top: 14px;
+  border: 2px solid #ffffff90;
+  border-radius: 22px;
+  background: var(--soft);
+  box-shadow: 0 16px 36px #00000018;
+  backdrop-filter: blur(14px);
+}
+
+.reading-panel article {
+  display: grid;
+  gap: 8px;
+}
+
+.reading-panel h2 {
+  padding: 12px;
+  border-radius: 16px;
+  background: #ffffff;
+}
+
+.reading-panel h3 {
+  margin: 0;
+  font-size: 1rem;
+}
+
+.reading-answer,
+.reading-advice {
+  padding: 12px;
+  border-radius: 16px;
+  background: #ffffff;
+  line-height: 1.7;
+}
+
+.reading-answer {
+  max-height: none;
+}
+
+.advice-item {
+  padding: 10px;
+  border-radius: 12px;
+  background: #f3fbff;
+  font-weight: 850;
+}
+
+.advice-item + .advice-item {
+  margin-top: 8px;
 }
 
 .section-head span {
@@ -495,6 +558,10 @@ input {
 
 @media (max-width: 380px) {
   .control-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .review-actions {
     grid-template-columns: 1fr;
   }
 

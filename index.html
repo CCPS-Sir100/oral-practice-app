@@ -6,11 +6,11 @@
     <meta name="theme-color" content="#ff6b35" />
     <title>主任班口語表達練習 APP</title>
     <link rel="manifest" href="./manifest.webmanifest" />
-    <link rel="stylesheet" href="./styles.css?v=4" />
+    <link rel="stylesheet" href="./styles.css?v=5" />
   </head>
   <body>
     <main class="app-shell">
-      <section class="top-bar">
+      <section class="top-bar home-view">
         <div>
           <p class="eyebrow">189B期國小主任儲訓D班</p>
           <h1>口語表達練習</h1>
@@ -18,7 +18,7 @@
         <button id="settingsButton" class="api-button" aria-label="輸入 API" title="輸入 API">輸入 API</button>
       </section>
 
-      <section class="hero-panel">
+      <section class="hero-panel home-view">
         <div class="score-chip">
           <span id="questionNumber">--</span>
           <small>目前題號</small>
@@ -29,20 +29,20 @@
         </div>
       </section>
 
-      <section class="control-grid">
+      <section class="control-grid home-view">
         <button id="randomButton" class="action-button coral">隨機抽題</button>
         <button id="wheelButton" class="action-button violet">轉盤選題</button>
         <button id="weakButton" class="action-button mint">弱題加強</button>
       </section>
 
-      <section id="wheelPanel" class="wheel-panel hidden">
+      <section id="wheelPanel" class="wheel-panel home-view hidden">
         <div class="wheel-wrap">
           <canvas id="wheelCanvas" width="320" height="320" aria-label="題目轉盤"></canvas>
           <button id="spinButton" class="spin-button">確定</button>
         </div>
       </section>
 
-      <section class="prep-panel">
+      <section class="prep-panel home-view">
         <div class="section-head">
           <span>金字塔大綱</span>
           <small>先穩住，再開口</small>
@@ -53,10 +53,13 @@
           <b>深呼吸 3 秒</b>
           <span>我準備好了，清楚、有條理、穩穩說完。加油！</span>
         </div>
-        <button id="sampleButton" class="secondary-button full">觀看擬答</button>
+        <div class="review-actions">
+          <button id="sampleButton" class="secondary-button">觀看擬答</button>
+          <button id="readAnswerButton" class="action-button cyan">看文字擬答</button>
+        </div>
       </section>
 
-      <section class="practice-panel">
+      <section class="practice-panel home-view">
         <div class="timer-ring" aria-live="polite">
           <svg viewBox="0 0 120 120">
             <circle class="timer-bg" cx="60" cy="60" r="52"></circle>
@@ -75,7 +78,7 @@
         <button id="scoreButton" class="action-button sunny full">AI 評分</button>
       </section>
 
-      <section id="resultPanel" class="result-panel hidden">
+      <section id="resultPanel" class="result-panel home-view hidden">
         <div class="score-display">
           <span id="scoreNumber">--</span>
           <small>/100</small>
@@ -85,6 +88,27 @@
           <p id="scoreSummary"></p>
         </div>
         <div id="scoreDetails" class="score-details"></div>
+      </section>
+
+      <section id="readingView" class="reading-panel hidden">
+        <div class="section-head">
+          <span>文字複習</span>
+          <small>不用錄音，專心看稿</small>
+        </div>
+        <h2 id="readingQuestion"></h2>
+        <article>
+          <h3>擬答</h3>
+          <div id="readingAnswer" class="reading-answer"></div>
+        </article>
+        <article>
+          <h3>語氣與態度</h3>
+          <div id="readingTone" class="reading-advice"></div>
+        </article>
+        <article>
+          <h3>金字塔發言建議</h3>
+          <div id="readingPyramid" class="reading-advice"></div>
+        </article>
+        <button id="homeButton" class="action-button coral full">返回首頁</button>
       </section>
 
       <dialog id="settingsDialog">
@@ -118,7 +142,7 @@
         </form>
       </dialog>
     </main>
-    <script src="./question-bank-data.js?v=4"></script>
-    <script src="./app.js?v=4" type="module"></script>
+    <script src="./question-bank-data.js?v=5"></script>
+    <script src="./app.js?v=5" type="module"></script>
   </body>
 </html>
