@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="zh-Hant">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="theme-color" content="#ff6b35" />
+    <title>主任班口語表達練習 APP</title>
+    <link rel="manifest" href="./manifest.webmanifest" />
+    <link rel="stylesheet" href="./styles.css" />
+  </head>
+  <body>
+    <main class="app-shell">
+      <section class="top-bar">
+        <div>
+          <p class="eyebrow">115 主任班</p>
+          <h1>口語表達練習</h1>
+        </div>
+        <button id="settingsButton" class="icon-button" aria-label="AI 設定" title="AI 設定">⚙</button>
+      </section>
+
+      <section class="hero-panel">
+        <div class="score-chip">
+          <span id="questionCount">0</span>
+          <small>題題庫</small>
+        </div>
+        <div>
+          <p id="modeLabel" class="mode-label">隨機練習</p>
+          <h2 id="questionTitle">題庫載入中...</h2>
+        </div>
+      </section>
+
+      <section class="control-grid">
+        <button id="randomButton" class="action-button coral">隨機抽題</button>
+        <button id="wheelButton" class="action-button violet">轉盤選題</button>
+        <button id="weakButton" class="action-button mint">弱題加強</button>
+      </section>
+
+      <section id="wheelPanel" class="wheel-panel hidden">
+        <div class="wheel-wrap">
+          <canvas id="wheelCanvas" width="320" height="320" aria-label="題目轉盤"></canvas>
+          <button id="spinButton" class="spin-button">SPIN</button>
+        </div>
+      </section>
+
+      <section class="prep-panel">
+        <div class="section-head">
+          <span>金字塔大綱</span>
+          <small>先穩住，再開口</small>
+        </div>
+        <div id="outlineBox" class="outline-box"></div>
+        <div class="encourage">
+          <b>深呼吸 3 秒</b>
+          <span>我準備好了，清楚、有條理、穩穩說完。加油！</span>
+        </div>
+      </section>
+
+      <section class="practice-panel">
+        <div class="timer-ring" aria-live="polite">
+          <svg viewBox="0 0 120 120">
+            <circle class="timer-bg" cx="60" cy="60" r="52"></circle>
+            <circle id="timerProgress" class="timer-progress" cx="60" cy="60" r="52"></circle>
+          </svg>
+          <div>
+            <strong id="timerText">02:30</strong>
+            <small id="recordingState">尚未開始</small>
+          </div>
+        </div>
+        <div class="record-controls">
+          <button id="recordButton" class="record-button">開始錄音</button>
+          <button id="stopButton" class="secondary-button" disabled>停止</button>
+        </div>
+        <textarea id="transcriptBox" placeholder="語音辨識文字會出現在這裡，也可以手動修正後再評分。"></textarea>
+        <button id="scoreButton" class="action-button sunny full">AI 評分</button>
+      </section>
+
+      <section id="resultPanel" class="result-panel hidden">
+        <div class="score-display">
+          <span id="scoreNumber">--</span>
+          <small>/100</small>
+        </div>
+        <div>
+          <h3 id="scoreTitle">尚未評分</h3>
+          <p id="scoreSummary"></p>
+        </div>
+        <div id="scoreDetails" class="score-details"></div>
+      </section>
+
+      <dialog id="settingsDialog">
+        <form method="dialog" class="settings-card">
+          <h2>AI 評分設定</h2>
+          <label>
+            OpenAI API Key
+            <input id="apiKeyInput" type="password" autocomplete="off" placeholder="sk-..." />
+          </label>
+          <label>
+            模型
+            <input id="modelInput" type="text" value="gpt-4.1-mini" />
+          </label>
+          <p>
+            Key 只保存在這台裝置。未填寫時會使用本機評分規則，方便先練習流程。
+          </p>
+          <div class="dialog-actions">
+            <button id="clearKeyButton" value="clear" class="secondary-button">清除</button>
+            <button id="saveSettingsButton" value="save" class="action-button coral">儲存</button>
+          </div>
+        </form>
+      </dialog>
+    </main>
+    <script src="./question-bank-data.js"></script>
+    <script src="./app.js" type="module"></script>
+  </body>
+</html>

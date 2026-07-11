@@ -1,0 +1,493 @@
+const TOTAL_SECONDS = 150;
+const WARNING_SECONDS = 30;
+const STORAGE = {
+  weak: "oral-practice-weak-ids",
+  history: "oral-practice-history",
+  apiKey: "oral-practice-openai-key",
+  model: "oral-practice-model"
+};
+
+const state = {
+  questions: [],
+  current: null,
+  weakIds: new Set(JSON.parse(localStorage.getItem(STORAGE.weak) || "[]")),
+  recognition: null,
+  timerId: null,
+  remaining: TOTAL_SECONDS,
+  warned: false,
+  wheelAngle: 0
+};
+
+const $ = (id) => document.getElementById(id);
+const els = {
+  questionCount: $("questionCount"),
+  modeLabel: $("modeLabel"),
+  questionTitle: $("questionTitle"),
+  outlineBox: $("outlineBox"),
+  wheelPanel: $("wheelPanel"),
+  wheelCanvas: $("wheelCanvas"),
+  timerText: $("timerText"),
+  timerProgress: $("timerProgress"),
+  recordingState: $("recordingState"),
+  transcriptBox: $("transcriptBox"),
+  recordButton: $("recordButton"),
+  stopButton: $("stopButton"),
+  scoreButton: $("scoreButton"),
+  resultPanel: $("resultPanel"),
+  scoreNumber: $("scoreNumber"),
+  scoreTitle: $("scoreTitle"),
+  scoreSummary: $("scoreSummary"),
+  scoreDetails: $("scoreDetails"),
+  settingsDialog: $("settingsDialog"),
+  apiKeyInput: $("apiKeyInput"),
+  modelInput: $("modelInput")
+};
+
+init();
+
+async function init() {
+  bindEvents();
+  registerServiceWorker();
+  els.apiKeyInput.value = localStorage.getItem(STORAGE.apiKey) || "";
+  els.modelInput.value = localStorage.getItem(STORAGE.model) || "gpt-4.1-mini";
+  state.questions = await loadQuestions();
+  els.questionCount.textContent = state.questions.length;
+  selectQuestion(randomFrom(state.questions), "隨機練習");
+  drawWheel();
+}
+
+function bindEvents() {
+  $("randomButton").addEventListener("click", () => selectQuestion(randomFrom(state.questions), "隨機練習"));
+  $("wheelButton").addEventListener("click", () => {
+    els.wheelPanel.classList.toggle("hidden");
+    drawWheel();
+  });
+  $("spinButton").addEventListener("click", spinWheel);
+  $("weakButton").addEventListener("click", practiceWeak);
+  els.recordButton.addEventListener("click", startPractice);
+  els.stopButton.addEventListener("click", stopPractice);
+  els.scoreButton.addEventListener("click", scoreCurrentAnswer);
+  $("settingsButton").addEventListener("click", () => els.settingsDialog.showModal());
+  $("saveSettingsButton").addEventListener("click", () => {
+    localStorage.setItem(STORAGE.apiKey, els.apiKeyInput.value.trim());
+    localStorage.setItem(STORAGE.model, els.modelInput.value.trim() || "gpt-4.1-mini");
+  });
+  $("clearKeyButton").addEventListener("click", () => {
+    els.apiKeyInput.value = "";
+    localStorage.removeItem(STORAGE.apiKey);
+  });
+}
+
+async function loadQuestions() {
+  let markdown = window.QUESTION_BANK_MD || "";
+  if (!markdown) {
+    const response = await fetch("./question-bank.md", { cache: "no-store" });
+    markdown = await response.text();
+  }
+  const rows = markdown
+    .split(/\r?\n/)
+    .filter((line) => /^\|\s*\d+/.test(line))
+    .map(parseTableRow)
+    .filter(Boolean);
+
+  return rows.map((row) => ({
+    id: row[0].trim(),
+    title: clean(row[1]),
+    owner: clean(row[2]),
+    sample: clean(row.slice(3).join("|"))
+  }));
+}
+
+function parseTableRow(line) {
+  const cells = [];
+  let current = "";
+  let escaped = false;
+  const trimmed = line.trim().replace(/^\|/, "").replace(/\|$/, "");
+  for (const char of trimmed) {
+    if (char === "\\" && !escaped) {
+      escaped = true;
+      current += char;
+      continue;
+    }
+    if (char === "|" && !escaped) {
+      cells.push(current);
+      current = "";
+      continue;
+    }
+    escaped = false;
+    current += char;
+  }
+  cells.push(current);
+  return cells.length >= 4 ? cells : null;
+}
+
+function clean(text) {
+  return text
+    .replace(/<br\s*\/?>/gi, "\n")
+    .replace(/\*\*/g, "")
+    .replace(/\\\|/g, "|")
+    .replace(/\s+/g, " ")
+    .trim();
+}
+
+function selectQuestion(question, mode) {
+  if (!question) return;
+  stopPractice();
+  state.current = question;
+  els.modeLabel.textContent = `${mode} · 第 ${question.id} 題`;
+  els.questionTitle.textContent = question.title;
+  els.transcriptBox.value = "";
+  els.resultPanel.classList.add("hidden");
+  renderOutline(question);
+  resetTimer();
+}
+
+function renderOutline(question) {
+  const sample = question.sample;
+  const points = extractOutline(sample, question.title);
+  els.outlineBox.innerHTML = points
+    .map((point, index) => `<div class="outline-item"><b>${index + 1}</b><span>${escapeHtml(point)}</span></div>`)
+    .join("");
+}
+
+function extractOutline(sample, title) {
+  const candidates = [];
+  const numbered = sample.match(/(第一[^。！？]*|第二[^。！？]*|第三[^。！？]*|第四[^。！？]*|一、[^。！？]*|二、[^。！？]*|三、[^。！？]*)/g);
+  if (numbered) candidates.push(...numbered);
+  const sentences = sample.split(/[。！？]/).map((item) => item.trim()).filter((item) => item.length > 12);
+  candidates.push(...sentences.slice(1, 7));
+  const unique = [...new Set(candidates)]
+    .map((item) => item.replace(/^[：:，,、\s]+/, ""))
+    .filter((item) => item.length > 8)
+    .slice(0, 3);
+
+  if (unique.length >= 3) return unique;
+  return [
+    `先破題回應情境：${title}`,
+    "用三個重點說明價值、做法與合作期待",
+    "最後收束祝福、感謝，展現主任的穩定與溫度"
+  ];
+}
+
+function randomFrom(list) {
+  return list[Math.floor(Math.random() * list.length)];
+}
+
+function practiceWeak() {
+  const weak = state.questions.filter((question) => state.weakIds.has(question.id));
+  if (weak.length === 0) {
+    alert("目前沒有弱題。低於 70 分會自動加入弱題。");
+    return;
+  }
+  selectQuestion(randomFrom(weak), "弱題加強");
+}
+
+function startPractice() {
+  resetTimer();
+  els.transcriptBox.value = "";
+  els.recordButton.disabled = true;
+  els.stopButton.disabled = false;
+  els.recordingState.textContent = "辨識中";
+  startTimer();
+  startRecognition();
+}
+
+function stopPractice() {
+  if (state.timerId) clearInterval(state.timerId);
+  state.timerId = null;
+  if (state.recognition) {
+    try {
+      state.recognition.stop();
+    } catch {}
+  }
+  els.recordButton.disabled = false;
+  els.stopButton.disabled = true;
+  if (state.remaining > 0) els.recordingState.textContent = "已停止";
+}
+
+function resetTimer() {
+  state.remaining = TOTAL_SECONDS;
+  state.warned = false;
+  updateTimer();
+  els.recordButton.disabled = false;
+  els.stopButton.disabled = true;
+  els.recordingState.textContent = "尚未開始";
+}
+
+function startTimer() {
+  updateTimer();
+  state.timerId = setInterval(() => {
+    state.remaining -= 1;
+    if (state.remaining === WARNING_SECONDS && !state.warned) {
+      state.warned = true;
+      beep();
+      els.recordingState.textContent = "剩 30 秒";
+    }
+    if (state.remaining <= 0) {
+      state.remaining = 0;
+      updateTimer();
+      beep(880, 0.35);
+      stopPractice();
+      els.recordingState.textContent = "時間到";
+      return;
+    }
+    updateTimer();
+  }, 1000);
+}
+
+function updateTimer() {
+  const minutes = String(Math.floor(state.remaining / 60)).padStart(2, "0");
+  const seconds = String(state.remaining % 60).padStart(2, "0");
+  els.timerText.textContent = `${minutes}:${seconds}`;
+  const offset = 327 * (1 - state.remaining / TOTAL_SECONDS);
+  els.timerProgress.style.strokeDashoffset = offset;
+}
+
+function startRecognition() {
+  const Recognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+  if (!Recognition) {
+    els.recordingState.textContent = "此瀏覽器不支援語音辨識";
+    alert("這個瀏覽器不支援語音辨識。可改用 Chrome 或 Safari，或直接手動輸入答案文字。");
+    return;
+  }
+  const recognition = new Recognition();
+  recognition.lang = "zh-TW";
+  recognition.continuous = true;
+  recognition.interimResults = true;
+  let finalText = "";
+
+  recognition.onresult = (event) => {
+    let interim = "";
+    for (let index = event.resultIndex; index < event.results.length; index += 1) {
+      const transcript = event.results[index][0].transcript;
+      if (event.results[index].isFinal) finalText += transcript;
+      else interim += transcript;
+    }
+    els.transcriptBox.value = `${finalText}${interim}`;
+  };
+  recognition.onerror = () => {
+    els.recordingState.textContent = "辨識中斷，可手動輸入";
+  };
+  recognition.onend = () => {
+    if (state.timerId && state.remaining > 0) {
+      try {
+        recognition.start();
+      } catch {}
+    }
+  };
+
+  state.recognition = recognition;
+  recognition.start();
+}
+
+async function scoreCurrentAnswer() {
+  if (!state.current) return;
+  const transcript = els.transcriptBox.value.trim();
+  if (transcript.length < 10) {
+    alert("請先錄音或輸入較完整的回答內容，再進行評分。");
+    return;
+  }
+  els.scoreButton.disabled = true;
+  els.scoreButton.textContent = "評分中...";
+  try {
+    const apiKey = localStorage.getItem(STORAGE.apiKey);
+    const result = apiKey ? await scoreWithOpenAI(apiKey, transcript) : scoreLocally(transcript);
+    applyScore(result);
+  } catch (error) {
+    applyScore({
+      score: 0,
+      title: "AI 評分未完成",
+      summary: "請確認 API Key、網路連線，或先使用本機評分規則。",
+      details: [String(error.message || error)]
+    });
+  } finally {
+    els.scoreButton.disabled = false;
+    els.scoreButton.textContent = "AI 評分";
+  }
+}
+
+async function scoreWithOpenAI(apiKey, transcript) {
+  const prompt = {
+    question: state.current.title,
+    referenceAnswer: state.current.sample,
+    userAnswer: transcript,
+    rubric: [
+      "切題與情境掌握 25 分",
+      "金字塔結構與重點層次 20 分",
+      "教育專業、政策或校務觀點 20 分",
+      "具體作法與可執行性 20 分",
+      "口語表達溫度、收束與時間感 15 分"
+    ],
+    instruction: "請以繁體中文評分。擬答只是參考，不要求逐字相同；若回答有更好的觀點也可給高分。只回傳 JSON：score, title, summary, details。details 是 3 到 5 個短句。"
+  };
+  const body = {
+    model: localStorage.getItem(STORAGE.model) || "gpt-4.1-mini",
+    input: [{ role: "user", content: JSON.stringify(prompt) }]
+  };
+  const response = await fetch("https://api.openai.com/v1/responses", {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+      Authorization: `Bearer ${apiKey}`
+    },
+    body: JSON.stringify(body)
+  });
+  if (!response.ok) return scoreWithChatCompletions(apiKey, prompt, response.status);
+  const data = await response.json();
+  const text = data.output_text || data.output?.flatMap((item) => item.content || []).map((item) => item.text).join("") || "{}";
+  return parseAiJson(text);
+}
+
+async function scoreWithChatCompletions(apiKey, prompt, previousStatus) {
+  const response = await fetch("https://api.openai.com/v1/chat/completions", {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+      Authorization: `Bearer ${apiKey}`
+    },
+    body: JSON.stringify({
+      model: localStorage.getItem(STORAGE.model) || "gpt-4.1-mini",
+      messages: [{ role: "user", content: JSON.stringify(prompt) }],
+      response_format: { type: "json_object" }
+    })
+  });
+  if (!response.ok) throw new Error(`OpenAI API 回應 ${previousStatus}/${response.status}`);
+  const data = await response.json();
+  return parseAiJson(data.choices?.[0]?.message?.content || "{}");
+}
+
+function parseAiJson(text) {
+  try {
+    return JSON.parse(text);
+  } catch {
+    const match = text.match(/\{[\s\S]*\}/);
+    if (match) return JSON.parse(match[0]);
+    throw new Error("AI 回傳格式無法解析");
+  }
+}
+
+function scoreLocally(transcript) {
+  const answerTerms = keywords(state.current.sample);
+  const userTerms = new Set(keywords(transcript));
+  const matched = answerTerms.filter((term) => userTerms.has(term));
+  const coverage = answerTerms.length ? matched.length / Math.min(answerTerms.length, 28) : 0;
+  const lengthScore = Math.min(transcript.length / 520, 1);
+  const structureScore = /(第一|第二|第三|首先|接著|最後|一、|二、|三、)/.test(transcript) ? 1 : 0.45;
+  const score = Math.round(35 + coverage * 30 + lengthScore * 20 + structureScore * 15);
+  return {
+    score: Math.max(40, Math.min(95, score)),
+    title: "本機規則評分",
+    summary: "已依切題關鍵詞、回答長度與結構層次先給練習分數。填入 OpenAI API Key 後可取得更完整的 AI 評語。",
+    details: [
+      `命中參考重點 ${matched.length} 個：${matched.slice(0, 8).join("、") || "較少"}`,
+      structureScore === 1 ? "回答有明顯層次，利於口試委員理解。" : "建議加入第一、第二、第三或首先、最後等層次標記。",
+      lengthScore > 0.7 ? "篇幅接近 2 分半鐘口答需求。" : "內容可再補上具體做法、合作對象與收束祝福。"
+    ]
+  };
+}
+
+function keywords(text) {
+  const tokens = text.match(/[\u4e00-\u9fa5]{2,6}/g) || [];
+  const stop = new Set(["大家", "主任", "學校", "我們", "各位", "今天", "最後", "希望", "透過", "謝謝", "以及"]);
+  return [...new Set(tokens.filter((token) => !stop.has(token) && token.length >= 2))].slice(0, 40);
+}
+
+function applyScore(result) {
+  const score = Number(result.score) || 0;
+  els.resultPanel.classList.remove("hidden");
+  els.scoreNumber.textContent = score;
+  els.scoreTitle.textContent = result.title || (score >= 70 ? "通過" : "列入弱題");
+  els.scoreSummary.textContent = result.summary || "";
+  els.scoreDetails.innerHTML = (result.details || [])
+    .map((detail) => `<div class="detail-row">${escapeHtml(detail)}</div>`)
+    .join("");
+
+  if (score < 70) state.weakIds.add(state.current.id);
+  else state.weakIds.delete(state.current.id);
+  localStorage.setItem(STORAGE.weak, JSON.stringify([...state.weakIds]));
+}
+
+function drawWheel(highlightIndex = -1) {
+  const canvas = els.wheelCanvas;
+  const ctx = canvas.getContext("2d");
+  const list = state.questions.slice(0, 40);
+  const radius = canvas.width / 2;
+  const colors = ["#ff6b35", "#ffd166", "#06d6a0", "#20a4f3", "#845ec2", "#ef476f"];
+  ctx.clearRect(0, 0, canvas.width, canvas.height);
+  list.forEach((question, index) => {
+    const start = state.wheelAngle + (index / list.length) * Math.PI * 2;
+    const end = state.wheelAngle + ((index + 1) / list.length) * Math.PI * 2;
+    ctx.beginPath();
+    ctx.moveTo(radius, radius);
+    ctx.arc(radius, radius, radius - 6, start, end);
+    ctx.fillStyle = index === highlightIndex ? "#17202a" : colors[index % colors.length];
+    ctx.fill();
+    ctx.save();
+    ctx.translate(radius, radius);
+    ctx.rotate((start + end) / 2);
+    ctx.fillStyle = "white";
+    ctx.font = "bold 14px system-ui";
+    ctx.fillText(question.id, radius - 48, 5);
+    ctx.restore();
+  });
+  ctx.beginPath();
+  ctx.moveTo(radius, 6);
+  ctx.lineTo(radius - 12, 34);
+  ctx.lineTo(radius + 12, 34);
+  ctx.fillStyle = "#17202a";
+  ctx.fill();
+}
+
+function spinWheel() {
+  const list = state.questions.slice(0, 40);
+  const targetIndex = Math.floor(Math.random() * list.length);
+  const turns = 5 + Math.random() * 3;
+  const segment = (Math.PI * 2) / list.length;
+  const targetAngle = Math.PI * 1.5 - targetIndex * segment - segment / 2;
+  const start = state.wheelAngle;
+  const end = targetAngle + turns * Math.PI * 2;
+  const startTime = performance.now();
+  const duration = 2600;
+
+  function animate(now) {
+    const progress = Math.min((now - startTime) / duration, 1);
+    const eased = 1 - Math.pow(1 - progress, 3);
+    state.wheelAngle = start + (end - start) * eased;
+    drawWheel(progress === 1 ? targetIndex : -1);
+    if (progress < 1) requestAnimationFrame(animate);
+    else selectQuestion(list[targetIndex], "轉盤選題");
+  }
+  requestAnimationFrame(animate);
+}
+
+function beep(frequency = 660, duration = 0.22) {
+  const AudioContext = window.AudioContext || window.webkitAudioContext;
+  if (!AudioContext) return;
+  const audio = new AudioContext();
+  const oscillator = audio.createOscillator();
+  const gain = audio.createGain();
+  oscillator.frequency.value = frequency;
+  oscillator.connect(gain);
+  gain.connect(audio.destination);
+  gain.gain.setValueAtTime(0.001, audio.currentTime);
+  gain.gain.exponentialRampToValueAtTime(0.22, audio.currentTime + 0.02);
+  gain.gain.exponentialRampToValueAtTime(0.001, audio.currentTime + duration);
+  oscillator.start();
+  oscillator.stop(audio.currentTime + duration + 0.02);
+}
+
+function registerServiceWorker() {
+  if ("serviceWorker" in navigator) {
+    navigator.serviceWorker.register("./service-worker.js").catch(() => {});
+  }
+}
+
+function escapeHtml(text) {
+  return String(text).replace(/[&<>"']/g, (char) => ({
+    "&": "&amp;",
+    "<": "&lt;",
+    ">": "&gt;",
+    '"': "&quot;",
+    "'": "&#039;"
+  })[char]);
+}
