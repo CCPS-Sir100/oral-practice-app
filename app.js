@@ -175,54 +175,66 @@ function renderOutline(question) {
 }
 
 function extractOutline(sample, title) {
-  const theme = inferTheme(title, sample);
-  const points = [
-    concisePoint(theme.opening || "破題表態"),
-    concisePoint(theme.actions || "三點作法"),
-    concisePoint(theme.close || "承諾收束")
-  ];
-  return points;
+  const pyramid = buildPyramidOutline(title, sample);
+  return [pyramid.answer, pyramid.supports, pyramid.action];
 }
 
 function inferTheme(title, sample) {
+  return buildPyramidOutline(title, sample);
+}
+
+function buildPyramidOutline(title, sample) {
   const text = `${title} ${sample}`;
+  const role = getDirectorRole(title);
+  const audience = getAudience(title);
+
   if (/新聞發言人|媒體|投訴|重大|受傷|過世|不幸|霸凌|體罰|道歉/.test(text)) {
     return {
-      opening: "先安撫與致歉",
-      actions: "說明處置與支持",
-      close: "承諾改善追蹤"
+      answer: `${role}先同理負責`,
+      supports: "關懷、處置、通報",
+      action: "追蹤改善並說明"
     };
   }
   if (/家長|代表大會|說明/.test(text)) {
     return {
-      opening: "先感謝與說明",
-      actions: "講清重點配合",
-      close: "邀請家校合作"
+      answer: `向${audience}清楚說明`,
+      supports: "目的、作法、配合",
+      action: "家校合作支持學生"
     };
   }
   if (/朝會|宣導|安全|健康|性別|電子菸|交通/.test(text)) {
     return {
-      opening: "先點出重要性",
-      actions: "三個提醒做法",
-      close: "一句話帶走"
+      answer: "先點出核心風險",
+      supports: "規範、方法、求助",
+      action: "一句提醒帶走"
     };
   }
   if (/致詞|開幕|大會|活動/.test(text)) {
     return {
-      opening: "問候感謝",
-      actions: "說明價值亮點",
-      close: "祝福收束"
+      answer: `${role}先感謝肯定`,
+      supports: "意義、亮點、期待",
+      action: "祝福並凝聚共識"
     };
   }
   return {
-    opening: "先回應情境",
-    actions: "三點清楚說",
-    close: "感謝並收束"
+    answer: `${role}先表明方向`,
+    supports: "學生、教師、行政",
+    action: "整合資源落實"
   };
 }
 
-function concisePoint(text) {
-  return text.length > 12 ? `${text.slice(0, 12)}...` : text;
+function getDirectorRole(title) {
+  const match = title.match(/您是([^，,。 ]*主任|新聞發言人)/);
+  return match ? match[1] : "主任";
+}
+
+function getAudience(title) {
+  if (/家長/.test(title)) return "家長";
+  if (/教師|導師/.test(title)) return "教師";
+  if (/師生|學生|朝會/.test(title)) return "師生";
+  if (/志工/.test(title)) return "志工";
+  if (/媒體/.test(title)) return "媒體";
+  return "對象";
 }
 
 function getAttitudeHint(title, sample) {
@@ -247,9 +259,9 @@ function showReadingView() {
   els.readingAnswer.innerHTML = formatLongText(state.current.sample);
   els.readingTone.innerHTML = renderAdviceList(getToneAdvice(state.current.title, state.current.sample));
   els.readingPyramid.innerHTML = renderAdviceList([
-    `結論先行：${theme.opening}`,
-    `中段三點：${theme.actions}`,
-    `收束承諾：${theme.close}`
+    `結論先行：${theme.answer}`,
+    `分類支撐：${theme.supports}`,
+    `行動收束：${theme.action}`
   ]);
   document.querySelectorAll(".home-view").forEach((element) => element.classList.add("hidden"));
   els.readingView.classList.remove("hidden");

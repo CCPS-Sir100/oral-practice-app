@@ -143,8 +143,8 @@ h2 {
 
 .control-grid {
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 10px;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 8px;
   margin-top: 12px;
 }
 
@@ -153,8 +153,8 @@ h2 {
 .record-button {
   min-height: 48px;
   border: 0;
-  border-radius: 16px;
-  padding: 10px 12px;
+  border-radius: 13px;
+  padding: 9px 10px;
   font-weight: 950;
   color: var(--ink);
   box-shadow: 0 7px 0 #00000022;
@@ -196,13 +196,6 @@ h2 {
 .full {
   width: 100%;
   margin-top: 10px;
-}
-
-.review-actions {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 10px;
-  margin-top: 12px;
 }
 
 .wheel-panel {
@@ -493,6 +486,23 @@ dialog::backdrop {
   background: var(--paper);
 }
 
+.api-help {
+  display: grid;
+  gap: 6px;
+  padding: 12px;
+  border-radius: 16px;
+  background: #ffffff;
+  line-height: 1.5;
+}
+
+.api-help b {
+  color: #1f6feb;
+}
+
+.api-help p {
+  margin: 0;
+}
+
 .sample-card {
   display: grid;
   gap: 12px;
@@ -557,14 +567,6 @@ input {
 }
 
 @media (max-width: 380px) {
-  .control-grid {
-    grid-template-columns: 1fr;
-  }
-
-  .review-actions {
-    grid-template-columns: 1fr;
-  }
-
   .hero-panel {
     align-items: flex-start;
   }

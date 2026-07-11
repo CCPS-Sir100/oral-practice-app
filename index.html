@@ -6,7 +6,7 @@
     <meta name="theme-color" content="#ff6b35" />
     <title>主任班口語表達練習 APP</title>
     <link rel="manifest" href="./manifest.webmanifest" />
-    <link rel="stylesheet" href="./styles.css?v=5" />
+    <link rel="stylesheet" href="./styles.css?v=6" />
   </head>
   <body>
     <main class="app-shell">
@@ -33,6 +33,7 @@
         <button id="randomButton" class="action-button coral">隨機抽題</button>
         <button id="wheelButton" class="action-button violet">轉盤選題</button>
         <button id="weakButton" class="action-button mint">弱題加強</button>
+        <button id="readAnswerButton" class="action-button cyan">純文字複習</button>
       </section>
 
       <section id="wheelPanel" class="wheel-panel home-view hidden">
@@ -53,10 +54,7 @@
           <b>深呼吸 3 秒</b>
           <span>我準備好了，清楚、有條理、穩穩說完。加油！</span>
         </div>
-        <div class="review-actions">
-          <button id="sampleButton" class="secondary-button">觀看擬答</button>
-          <button id="readAnswerButton" class="action-button cyan">看文字擬答</button>
-        </div>
+        <button id="sampleButton" class="secondary-button full">觀看擬答</button>
       </section>
 
       <section class="practice-panel home-view">
@@ -114,6 +112,11 @@
       <dialog id="settingsDialog">
         <form method="dialog" class="settings-card">
           <h2>AI 評分設定</h2>
+          <div class="api-help">
+            <b>如何取得 API Key</b>
+            <p>到 OpenAI Platform 登入帳號，進入 API keys 頁面，建立新的 secret key，複製後貼到下方欄位。</p>
+            <p>輸入 API Key 後，APP 可依題目、你的答題文字與擬答重點進行較完整的 AI 評分與回饋；沒有 API Key 時仍可使用本機簡易評分。</p>
+          </div>
           <label>
             OpenAI API Key
             <input id="apiKeyInput" type="password" autocomplete="off" placeholder="sk-..." />
@@ -126,7 +129,7 @@
             Key 只保存在這台裝置。未填寫時會使用本機評分規則，方便先練習流程。
           </p>
           <div class="dialog-actions">
-            <button id="clearKeyButton" value="clear" class="secondary-button">清除</button>
+            <button id="clearKeyButton" value="clear" class="secondary-button">清除/返回</button>
             <button id="saveSettingsButton" value="save" class="action-button coral">儲存</button>
           </div>
         </form>
@@ -142,7 +145,7 @@
         </form>
       </dialog>
     </main>
-    <script src="./question-bank-data.js?v=5"></script>
-    <script src="./app.js?v=5" type="module"></script>
+    <script src="./question-bank-data.js?v=6"></script>
+    <script src="./app.js?v=6" type="module"></script>
   </body>
 </html>
