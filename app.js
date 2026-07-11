@@ -53,6 +53,7 @@ const els = {
   readingAnswer: $("readingAnswer"),
   readingTone: $("readingTone"),
   readingPyramid: $("readingPyramid"),
+  readingWeakButton: $("readingWeakButton"),
   apiKeyInput: $("apiKeyInput"),
   modelInput: $("modelInput")
 };
@@ -86,6 +87,7 @@ function bindEvents() {
   els.scoreButton.addEventListener("click", scoreCurrentAnswer);
   $("sampleButton").addEventListener("click", showSampleAnswer);
   $("readAnswerButton").addEventListener("click", showReadingView);
+  els.readingWeakButton.addEventListener("click", toggleReadingWeak);
   $("homeButton").addEventListener("click", showHomeView);
   $("settingsButton").addEventListener("click", () => els.settingsDialog.showModal());
   $("saveSettingsButton").addEventListener("click", () => {
@@ -263,9 +265,29 @@ function showReadingView() {
     `分類支撐：${theme.supports}`,
     `行動收束：${theme.action}`
   ]);
+  updateReadingWeakButton();
   document.querySelectorAll(".home-view").forEach((element) => element.classList.add("hidden"));
   els.readingView.classList.remove("hidden");
   window.scrollTo({ top: 0, behavior: "smooth" });
+}
+
+function toggleReadingWeak() {
+  if (!state.current) return;
+  if (state.weakIds.has(state.current.id)) {
+    state.weakIds.delete(state.current.id);
+  } else {
+    state.weakIds.add(state.current.id);
+  }
+  persistWeakIds();
+  updateReadingWeakButton();
+}
+
+function updateReadingWeakButton() {
+  if (!state.current) return;
+  const isWeak = state.weakIds.has(state.current.id);
+  els.readingWeakButton.textContent = isWeak ? "移出弱題" : "加入弱題";
+  els.readingWeakButton.classList.toggle("mint", !isWeak);
+  els.readingWeakButton.classList.toggle("violet", isWeak);
 }
 
 function showHomeView() {
@@ -534,6 +556,10 @@ function applyScore(result) {
 
   if (score < 70) state.weakIds.add(state.current.id);
   else state.weakIds.delete(state.current.id);
+  persistWeakIds();
+}
+
+function persistWeakIds() {
   localStorage.setItem(STORAGE.weak, JSON.stringify([...state.weakIds]));
 }
 

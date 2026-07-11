@@ -1,10 +1,10 @@
-const CACHE_NAME = "oral-practice-v6";
+const CACHE_NAME = "oral-practice-v7";
 const ASSETS = [
   "./",
   "./index.html",
-  "./styles.css?v=6",
-  "./app.js?v=6",
-  "./question-bank-data.js?v=6",
+  "./styles.css?v=7",
+  "./app.js?v=7",
+  "./question-bank-data.js?v=7",
   "./question-bank.md",
   "./manifest.webmanifest",
   "./icon.svg"
