@@ -25,7 +25,7 @@ const state = {
 
 const $ = (id) => document.getElementById(id);
 const els = {
-  questionCount: $("questionCount"),
+  questionNumber: $("questionNumber"),
   modeLabel: $("modeLabel"),
   questionTitle: $("questionTitle"),
   attitudeBox: $("attitudeBox"),
@@ -60,7 +60,6 @@ async function init() {
   els.apiKeyInput.value = localStorage.getItem(STORAGE.apiKey) || "";
   els.modelInput.value = localStorage.getItem(STORAGE.model) || "gpt-4.1-mini";
   state.questions = await loadQuestions();
-  els.questionCount.textContent = state.questions.length;
   selectQuestion(randomFrom(state.questions), "隨機練習");
   drawWheel();
 }
@@ -148,6 +147,7 @@ function selectQuestion(question, mode) {
   if (!question) return;
   stopPractice();
   state.current = question;
+  els.questionNumber.textContent = question.id;
   els.modeLabel.textContent = `${mode} · 第 ${question.id} 題`;
   els.questionTitle.textContent = question.title;
   els.transcriptBox.value = "";
