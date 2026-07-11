@@ -15,7 +15,12 @@ const state = {
   timerId: null,
   remaining: TOTAL_SECONDS,
   warned: false,
-  wheelAngle: 0
+  wheelAngle: 0,
+  wheelDrag: {
+    active: false,
+    startPointerAngle: 0,
+    startWheelAngle: 0
+  }
 };
 
 const $ = (id) => document.getElementById(id);
@@ -62,7 +67,11 @@ function bindEvents() {
     els.wheelPanel.classList.toggle("hidden");
     drawWheel();
   });
-  $("spinButton").addEventListener("click", spinWheel);
+  $("spinButton").addEventListener("click", confirmWheelSelection);
+  els.wheelCanvas.addEventListener("pointerdown", startWheelDrag);
+  window.addEventListener("pointermove", moveWheelDrag);
+  window.addEventListener("pointerup", endWheelDrag);
+  window.addEventListener("pointercancel", endWheelDrag);
   $("weakButton").addEventListener("click", practiceWeak);
   els.recordButton.addEventListener("click", startPractice);
   els.stopButton.addEventListener("click", stopPractice);
@@ -407,10 +416,11 @@ function applyScore(result) {
   localStorage.setItem(STORAGE.weak, JSON.stringify([...state.weakIds]));
 }
 
-function drawWheel(highlightIndex = -1) {
+function drawWheel(highlightIndex = getWheelSelectionIndex()) {
   const canvas = els.wheelCanvas;
   const ctx = canvas.getContext("2d");
   const list = state.questions.slice(0, 40);
+  if (!list.length) return;
   const radius = canvas.width / 2;
   const colors = ["#ff6b35", "#ffd166", "#06d6a0", "#20a4f3", "#845ec2", "#ef476f"];
   ctx.clearRect(0, 0, canvas.width, canvas.height);
@@ -438,26 +448,64 @@ function drawWheel(highlightIndex = -1) {
   ctx.fill();
 }
 
-function spinWheel() {
-  const list = state.questions.slice(0, 40);
-  const targetIndex = Math.floor(Math.random() * list.length);
-  const turns = 5 + Math.random() * 3;
-  const segment = (Math.PI * 2) / list.length;
-  const targetAngle = Math.PI * 1.5 - targetIndex * segment - segment / 2;
-  const start = state.wheelAngle;
-  const end = targetAngle + turns * Math.PI * 2;
-  const startTime = performance.now();
-  const duration = 2600;
+function startWheelDrag(event) {
+  event.preventDefault();
+  els.wheelCanvas.setPointerCapture?.(event.pointerId);
+  state.wheelDrag.active = true;
+  state.wheelDrag.startPointerAngle = pointerAngle(event);
+  state.wheelDrag.startWheelAngle = state.wheelAngle;
+}
 
-  function animate(now) {
-    const progress = Math.min((now - startTime) / duration, 1);
-    const eased = 1 - Math.pow(1 - progress, 3);
-    state.wheelAngle = start + (end - start) * eased;
-    drawWheel(progress === 1 ? targetIndex : -1);
-    if (progress < 1) requestAnimationFrame(animate);
-    else selectQuestion(list[targetIndex], "轉盤選題");
-  }
-  requestAnimationFrame(animate);
+function moveWheelDrag(event) {
+  if (!state.wheelDrag.active) return;
+  event.preventDefault();
+  const delta = pointerAngle(event) - state.wheelDrag.startPointerAngle;
+  state.wheelAngle = state.wheelDrag.startWheelAngle + delta;
+  drawWheel();
+}
+
+function endWheelDrag() {
+  if (!state.wheelDrag.active) return;
+  state.wheelDrag.active = false;
+  snapWheelToSelection();
+}
+
+function pointerAngle(event) {
+  const rect = els.wheelCanvas.getBoundingClientRect();
+  const centerX = rect.left + rect.width / 2;
+  const centerY = rect.top + rect.height / 2;
+  return Math.atan2(event.clientY - centerY, event.clientX - centerX);
+}
+
+function getWheelSelectionIndex() {
+  const list = state.questions.slice(0, 40);
+  if (!list.length) return -1;
+  const segment = (Math.PI * 2) / list.length;
+  const pointerAtTop = Math.PI * 1.5;
+  const normalized = normalizeAngle(pointerAtTop - state.wheelAngle);
+  return Math.floor(normalized / segment) % list.length;
+}
+
+function snapWheelToSelection() {
+  const list = state.questions.slice(0, 40);
+  if (!list.length) return;
+  const index = getWheelSelectionIndex();
+  const segment = (Math.PI * 2) / list.length;
+  state.wheelAngle = Math.PI * 1.5 - index * segment - segment / 2;
+  drawWheel(index);
+}
+
+function confirmWheelSelection() {
+  const list = state.questions.slice(0, 40);
+  const index = getWheelSelectionIndex();
+  if (index < 0 || !list[index]) return;
+  selectQuestion(list[index], "轉盤選題");
+  els.wheelPanel.classList.add("hidden");
+}
+
+function normalizeAngle(angle) {
+  const fullCircle = Math.PI * 2;
+  return ((angle % fullCircle) + fullCircle) % fullCircle;
 }
 
 function beep(frequency = 660, duration = 0.22) {
